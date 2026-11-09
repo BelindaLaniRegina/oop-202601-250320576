@@ -85,13 +85,11 @@ public abstract class Aset implements DapatDipinjam {
 
     /** TODO minggu 4: denda keterlambatan. Dioverride tiap subclass (aturan di docs/aturan-bisnis.md). */
 
-    public long hitungDenda(int hariTerlambat) {
-        validasiHariTerlambat(hariTerlambat);
-        return 0;
-    }
+    public abstract long hitungDenda(int hariTerlambat);
+
     protected void validasiHariTerlambat(int hariTerlambat) {
         if (hariTerlambat < 0) {
-            throw new IllegalArgumentException("Hari terlambat tidak boleh negatif");
+            throw new IllegalArgumentException("Hari terlambat harus lebih besar dari 0");  
         }
     }
 }
