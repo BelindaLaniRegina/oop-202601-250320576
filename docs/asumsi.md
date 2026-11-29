@@ -20,10 +20,16 @@ Salin setiap pertanyaan ambigu (nomor 1 sampai 7) ke sini dan jawab. Contoh:
 
 ## A-01: batas waktu bentrok
 - Pertanyaan: 09:00-11:00 dan 11:00-13:00 pada aset yang sama bentrok atau tidak?
-- Keputusan: (isi)
-- Alasan: (isi)
-- Dampak ke kode: (isi)
-- Tes yang membuktikan: (isi)
+- Keputusan: TIDAK bentrok. Rentang dianggap setengah terbuka [mulai, selesai), sehingga selesai satu
+  peminjaman yang tepat sama dengan mulai peminjaman berikutnya tidak tumpang tindih.
+- Alasan: Dalam sistem peminjaman nyata, begitu jam pengembalian tercatat, aset langsung bisa
+  dipakai orang berikutnya. Menyatakan itu "bentrok" akan membuat slot yang rapat tidak bisa diisi,
+  padahal tidak ada konflik sumber daya yang sebenarnya.
+- Dampak ke kode: JadwalPeminjaman.bentrok() menggunakan kondisi
+  `baru.getMulai().isBefore(ada.getSelesai()) && ada.getMulai().isBefore(baru.getSelesai())`
+  (interval terbuka di kedua ujung), sehingga ujung yang persis bersentuhan lolos dari cek.
+- Tes yang membuktikan: BatasBentrokTest.selesaiSamaDenganMulaiTidakBentrok,
+  BatasBentrokTest.mulaiBaruTepatSaatSelesaiLamaTidakBentrok
 
 ## Asumsi lain
 
