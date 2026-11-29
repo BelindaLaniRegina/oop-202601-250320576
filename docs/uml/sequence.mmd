@@ -1,6 +1,3 @@
----
-title: Sequence Diagram - Pengajuan Peminjaman (Minggu 6)
----
 sequenceDiagram
     actor Peminjam
     participant Katalog as KatalogAset
@@ -42,6 +39,6 @@ sequenceDiagram
         Jadwal->>A: getJenis()
         A-->>Jadwal: LAPTOP
         Jadwal->>Jadwal: hitung laptop aktif milik peminjam
-        Note right of Jadwal: jumlah sudah >= kuotaLaptop
+        Note right of Jadwal: jumlah sudah lebih dari kuota
         Jadwal-->>Peminjam: throw KuotaHabisException
     end
