@@ -1,48 +1,47 @@
 ---
-title: Sequence Diagram – Pengajuan Peminjaman (Minggu 6)
+title: Sequence Diagram - Pengajuan Peminjaman (Minggu 6)
 ---
 sequenceDiagram
     actor Peminjam
-    participant JadwalPeminjaman
-    participant Peminjaman
-    participant Aset
-    participant KatalogAset
+    participant Katalog as KatalogAset
+    participant Jadwal as JadwalPeminjaman
+    participant P as Peminjaman
+    participant A as Aset
 
-    %% ─── Alur utama: Peminjam mengajukan peminjaman ───────────────────
-    Peminjam->>KatalogAset: cari(kata)
-    KatalogAset-->>Peminjam: List~Aset~
+    Peminjam->>Katalog: cari(kata)
+    Katalog-->>Peminjam: daftar aset
 
-    Peminjam->>Peminjaman: new Peminjaman(id, peminjam, aset, mulai, selesai)
-    Peminjaman->>Peminjaman: validasi (id, peminjam, aset tidak null; selesai > mulai)
-    Peminjaman-->>Peminjam: objek Peminjaman [status=DIAJUKAN]
+    Peminjam->>P: new Peminjaman(id, peminjam, aset, mulai, selesai)
+    P->>P: validasi parameter tidak null, selesai setelah mulai
+    P-->>Peminjam: objek Peminjaman, status DIAJUKAN
 
-    Peminjam->>JadwalPeminjaman: ajukan(peminjaman)
+    Peminjam->>Jadwal: ajukan(peminjaman)
 
-    alt Skenario 1: Sukses (tidak bentrok & kuota cukup)
-        JadwalPeminjaman->>JadwalPeminjaman: bentrok(peminjaman)
-        JadwalPeminjaman-->>JadwalPeminjaman: false
-        JadwalPeminjaman->>Peminjaman: getAset()
-        Peminjaman-->>JadwalPeminjaman: Aset
-        JadwalPeminjaman->>Aset: getJenis()
-        Aset-->>JadwalPeminjaman: JenisAset
-        JadwalPeminjaman->>JadwalPeminjaman: cek kuota laptop (jika LAPTOP)
-        JadwalPeminjaman-->>JadwalPeminjaman: kuota masih tersedia
-        JadwalPeminjaman->>JadwalPeminjaman: tambah(peminjaman)
-        JadwalPeminjaman-->>Peminjam: (berhasil, tidak lempar exception)
+    alt Skenario sukses - tidak bentrok dan kuota cukup
+        Jadwal->>Jadwal: bentrok(peminjaman)
+        Note right of Jadwal: hasil: false
+        Jadwal->>P: getAset()
+        P-->>Jadwal: aset
+        Jadwal->>A: getJenis()
+        A-->>Jadwal: jenis aset
+        Jadwal->>Jadwal: cek kuota laptop jika jenis LAPTOP
+        Note right of Jadwal: kuota masih tersedia
+        Jadwal->>Jadwal: tambah(peminjaman)
+        Jadwal-->>Peminjam: selesai tanpa exception
 
-    else Skenario 2: Gagal – Peminjaman Bentrok
-        JadwalPeminjaman->>JadwalPeminjaman: bentrok(peminjaman)
-        JadwalPeminjaman-->>JadwalPeminjaman: true (ada tumpang tindih waktu pada aset yang sama)
-        JadwalPeminjaman-->>Peminjam: throw PeminjamanBentrokException("aset R-1 sudah dipesan pada waktu tersebut")
+    else Skenario gagal - peminjaman bentrok
+        Jadwal->>Jadwal: bentrok(peminjaman)
+        Note right of Jadwal: hasil: true, ada tumpang tindih waktu
+        Jadwal-->>Peminjam: throw PeminjamanBentrokException
 
-    else Skenario 3: Gagal – Kuota Laptop Habis
-        JadwalPeminjaman->>JadwalPeminjaman: bentrok(peminjaman)
-        JadwalPeminjaman-->>JadwalPeminjaman: false
-        JadwalPeminjaman->>Peminjaman: getAset()
-        Peminjaman-->>JadwalPeminjaman: Aset (Laptop)
-        JadwalPeminjaman->>Aset: getJenis()
-        Aset-->>JadwalPeminjaman: LAPTOP
-        JadwalPeminjaman->>JadwalPeminjaman: hitung laptop aktif milik peminjam (DISETUJUI/DIPINJAM)
-        JadwalPeminjaman-->>JadwalPeminjaman: jumlah >= kuotaLaptop (2)
-        JadwalPeminjaman-->>Peminjam: throw KuotaHabisException("P-BUDI sudah memegang 2 laptop aktif")
+    else Skenario gagal - kuota laptop habis
+        Jadwal->>Jadwal: bentrok(peminjaman)
+        Note right of Jadwal: hasil: false
+        Jadwal->>P: getAset()
+        P-->>Jadwal: aset bertipe Laptop
+        Jadwal->>A: getJenis()
+        A-->>Jadwal: LAPTOP
+        Jadwal->>Jadwal: hitung laptop aktif milik peminjam
+        Note right of Jadwal: jumlah sudah >= kuotaLaptop
+        Jadwal-->>Peminjam: throw KuotaHabisException
     end

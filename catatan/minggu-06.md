@@ -12,6 +12,6 @@ Kendala yang saya alami di minggu keenam ini yaitu masih agak bingung waktu biki
 ## Penggunaan AI
 - Alat yang dipakai: Kiro
 - Bagian yang dibantu AI: Actually hampir semuanya ehe, mulai dari bikin diagram, penjelasan SOLID, sampai catatan minggu ini.
-- Prompt utama: Seperti biasa saya akan bertanya mengenai minggu ini yang harus dikerjakan apa saja sih?.
+- Prompt utama: Seperti biasa saya akan bertanya mengenai minggu ini yang harus dikerjakan apa saja sih?, terus juga saya ada tanya mengenai error yang saya alami.
 - Yang saya ubah atau tolak dari saran AI, dan alasannya:  Untuk minggu ini tidak ada saya tolak ataupun diubah saran dari AI itu, karena menurut saya saran mereka masih bisa saya ambil bahkan membantu saya parah.
 - Satu hal yang saya pahami lebih baik sekarang: Saya jadi lebih paham perbedaan aggregation dan composition. Ternyata aggregation itu hubungannya lebih longgar, sedangkan composition lebih kuat karena bagian dari objeknya bergantung sama keseluruhannya. Saya juga jadi lebih ngerti gimana penerapan OCP dan DIP di dalam kode.
