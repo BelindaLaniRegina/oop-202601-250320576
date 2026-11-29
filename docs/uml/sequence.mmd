@@ -1,0 +1,48 @@
+---
+title: Sequence Diagram – Pengajuan Peminjaman (Minggu 6)
+---
+sequenceDiagram
+    actor Peminjam
+    participant JadwalPeminjaman
+    participant Peminjaman
+    participant Aset
+    participant KatalogAset
+
+    %% ─── Alur utama: Peminjam mengajukan peminjaman ───────────────────
+    Peminjam->>KatalogAset: cari(kata)
+    KatalogAset-->>Peminjam: List~Aset~
+
+    Peminjam->>Peminjaman: new Peminjaman(id, peminjam, aset, mulai, selesai)
+    Peminjaman->>Peminjaman: validasi (id, peminjam, aset tidak null; selesai > mulai)
+    Peminjaman-->>Peminjam: objek Peminjaman [status=DIAJUKAN]
+
+    Peminjam->>JadwalPeminjaman: ajukan(peminjaman)
+
+    alt Skenario 1: Sukses (tidak bentrok & kuota cukup)
+        JadwalPeminjaman->>JadwalPeminjaman: bentrok(peminjaman)
+        JadwalPeminjaman-->>JadwalPeminjaman: false
+        JadwalPeminjaman->>Peminjaman: getAset()
+        Peminjaman-->>JadwalPeminjaman: Aset
+        JadwalPeminjaman->>Aset: getJenis()
+        Aset-->>JadwalPeminjaman: JenisAset
+        JadwalPeminjaman->>JadwalPeminjaman: cek kuota laptop (jika LAPTOP)
+        JadwalPeminjaman-->>JadwalPeminjaman: kuota masih tersedia
+        JadwalPeminjaman->>JadwalPeminjaman: tambah(peminjaman)
+        JadwalPeminjaman-->>Peminjam: (berhasil, tidak lempar exception)
+
+    else Skenario 2: Gagal – Peminjaman Bentrok
+        JadwalPeminjaman->>JadwalPeminjaman: bentrok(peminjaman)
+        JadwalPeminjaman-->>JadwalPeminjaman: true (ada tumpang tindih waktu pada aset yang sama)
+        JadwalPeminjaman-->>Peminjam: throw PeminjamanBentrokException("aset R-1 sudah dipesan pada waktu tersebut")
+
+    else Skenario 3: Gagal – Kuota Laptop Habis
+        JadwalPeminjaman->>JadwalPeminjaman: bentrok(peminjaman)
+        JadwalPeminjaman-->>JadwalPeminjaman: false
+        JadwalPeminjaman->>Peminjaman: getAset()
+        Peminjaman-->>JadwalPeminjaman: Aset (Laptop)
+        JadwalPeminjaman->>Aset: getJenis()
+        Aset-->>JadwalPeminjaman: LAPTOP
+        JadwalPeminjaman->>JadwalPeminjaman: hitung laptop aktif milik peminjam (DISETUJUI/DIPINJAM)
+        JadwalPeminjaman-->>JadwalPeminjaman: jumlah >= kuotaLaptop (2)
+        JadwalPeminjaman-->>Peminjam: throw KuotaHabisException("P-BUDI sudah memegang 2 laptop aktif")
+    end

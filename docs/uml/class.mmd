@@ -1,0 +1,198 @@
+---
+title: Class Diagram – Aset Pinjam (Minggu 6)
+---
+classDiagram
+    direction TB
+
+    %% ─── Package: kontrak ───────────────────────────────────────────
+    namespace kontrak {
+        class DapatDipinjam {
+            <<interface>>
+            +bisaDipinjam() boolean
+        }
+        class AturanDenda {
+            <<interface>>
+            +hitung(aset Aset, hariTerlambat int) long
+        }
+    }
+
+    %% ─── Package: model ─────────────────────────────────────────────
+    namespace model {
+        class Aset {
+            <<abstract>>
+            -kode : String
+            -nama : String
+            -status : StatusAset
+            -kondisi : Kondisi
+            +Aset(kode String, nama String)
+            +getKode() String
+            +getNama() String
+            +getStatus() StatusAset
+            +getKondisi() Kondisi
+            +setNama(nama String) void
+            +setStatus(status StatusAset) void
+            +setKondisi(kondisi Kondisi) void
+            +bisaDipinjam() boolean
+            +getJenis() JenisAset
+            +hitungDenda(hariTerlambat int) long*
+            #validasiHariTerlambat(hariTerlambat int) void
+        }
+        class Laptop {
+            -spesifikasi : String
+            -nomorInventaris : String
+            +Laptop(kode String, nama String, spesifikasi String, nomorInventaris String)
+            +getSpesifikasi() String
+            +getNomorInventaris() String
+            +getJenis() JenisAset
+            +hitungDenda(hariTerlambat int) long
+        }
+        class AlatLab {
+            -laboratorium : String
+            -tingkatRisiko : TingkatRisiko
+            +AlatLab(kode String, nama String, laboratorium String, tingkatRisiko TingkatRisiko)
+            +getLaboratorium() String
+            +getTingkatRisiko() TingkatRisiko
+            +getJenis() JenisAset
+            +hitungDenda(hariTerlambat int) long
+        }
+        class Ruang {
+            -kapasitas : int
+            +Ruang(kode String, nama String, kapasitas int)
+            +getKapasitas() int
+            +getJenis() JenisAset
+            +hitungDenda(hariTerlambat int) long
+        }
+        class Peminjaman {
+            -id : String
+            -peminjam : Peminjam
+            -aset : Aset
+            -mulai : LocalDateTime
+            -selesai : LocalDateTime
+            -status : StatusPeminjaman
+            +Peminjaman(id String, peminjam Peminjam, aset Aset, mulai LocalDateTime, selesai LocalDateTime)
+            +getId() String
+            +getPeminjam() Peminjam
+            +getAset() Aset
+            +getMulai() LocalDateTime
+            +getSelesai() LocalDateTime
+            +getStatus() StatusPeminjaman
+            +setStatusDariPenyimpanan(status StatusPeminjaman) void
+            +ubahStatus(baru StatusPeminjaman) void
+        }
+        class Peminjam {
+            <<record>>
+            +id : String
+            +nama : String
+        }
+        class StatusAset {
+            <<enum>>
+            TERSEDIA
+            DIPINJAM
+            RUSAK
+        }
+        class StatusPeminjaman {
+            <<enum>>
+            DIAJUKAN
+            DISETUJUI
+            DITOLAK
+            DIBATALKAN
+            DIPINJAM
+            TERLAMBAT
+            DIKEMBALIKAN
+        }
+        class Kondisi {
+            <<enum>>
+            BAIK
+            RUSAK_RINGAN
+            RUSAK_BERAT
+        }
+        class JenisAset {
+            <<enum>>
+            RUANG
+            LAPTOP
+            ALAT_LAB
+        }
+        class TingkatRisiko {
+            <<enum>>
+            RENDAH
+            SEDANG
+            TINGGI
+        }
+    }
+
+    %% ─── Package: denda ─────────────────────────────────────────────
+    namespace denda {
+        class DendaFlat {
+            +hitung(aset Aset, hariTerlambat int) long
+        }
+        class DendaProgresif {
+            +hitung(aset Aset, hariTerlambat int) long
+        }
+        class LayananDenda {
+            -aturan : AturanDenda
+            +LayananDenda(aturan AturanDenda)
+            +hitung(aset Aset, hariTerlambat int) long
+        }
+    }
+
+    %% ─── Package: katalog ────────────────────────────────────────────
+    namespace katalog {
+        class KatalogAset {
+            -daftar : List~Aset~
+            +tambah(aset Aset) void
+            +semua() List~Aset~
+            +cari(kata String) List~Aset~
+            +cari(kata String, jenis JenisAset) List~Aset~
+        }
+    }
+
+    %% ─── Package: jadwal ─────────────────────────────────────────────
+    namespace jadwal {
+        class JadwalPeminjaman {
+            -daftar : List~Peminjaman~
+            -kuotaLaptop : int
+            +JadwalPeminjaman(kuotaLaptop int)
+            +tambah(p Peminjaman) void
+            +bentrok(baru Peminjaman) boolean
+            +semuaUrutMulai() List~Peminjaman~
+            +perAset() Map~String, List~Peminjaman~~
+            +hapus(id String) boolean
+            +ajukan(baru Peminjaman) void
+        }
+    }
+
+    %% ─── Package: config ─────────────────────────────────────────────
+    namespace config {
+        class Varian {
+            +nim : String
+            +nama : String
+            +dendaPerHari : int
+            +batasDurasiJam : int
+            +kuotaLaptop : int
+            +aktif()$ Varian
+            +dariNim(nim String, nama String)$ Varian
+        }
+    }
+
+    %% ─── Relasi ──────────────────────────────────────────────────────
+    Aset ..|> DapatDipinjam : implements
+    DendaFlat ..|> AturanDenda : implements
+    DendaProgresif ..|> AturanDenda : implements
+    LayananDenda o-- AturanDenda : uses (Strategy)
+
+    Aset <|-- Laptop : extends
+    Aset <|-- AlatLab : extends
+    Aset <|-- Ruang : extends
+
+    Peminjaman "*" --> "1" Aset : meminjam
+    Peminjaman "*" --> "1" Peminjam : oleh
+    Peminjaman --> StatusPeminjaman : punya status
+    Aset --> StatusAset : punya status
+    Aset --> Kondisi : punya kondisi
+    Laptop --> JenisAset
+    AlatLab --> TingkatRisiko
+    AlatLab --> JenisAset
+    Ruang --> JenisAset
+
+    KatalogAset "1" o-- "*" Aset : mengelola
+    JadwalPeminjaman "1" o-- "*" Peminjaman : mengelola
