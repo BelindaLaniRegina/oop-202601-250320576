@@ -15,3 +15,5 @@ Yang paling ribet adalah membuat pesan exception yang benar-benar memuat informa
 - Prompt utama: (1) "Kerjakan minggu-09 sesuaikan pengerjaan pada file docs/minggu-09.md untuk hasil pengerjaan pada file catatan/minggu-09.md" (2) saya minta AI memeriksa pesan exception terhadap aturan pasti minggu 9 dan menjalankan scripts/uji.ps1 sampai hijau.
 - Yang saya ubah atau tolak dari saran AI: saat pengeditan ada baris percobaan yang tidak perlu di ajukan (pemanggilan helper dummy `naru`), saya minta itu dibersihkan supaya kodenya bersih. Keputusan bahwa DIAJUKAN tidak masuk kuota dan status akhir tidak menempati jadwal tetap saya yang ambil, bukan AI, lalu saya turunkan ke kode dan tes.
 - Satu hal yang saya pahami lebih baik sekarang: exception domain yang dipakai sebagai kontrak, dipakai untuk menjaga objek tetap konsisten, karena validasi dilakukan sebelum keadaan diubah sehingga kegagalan tidak meninggalkan data setengah jadi.
+
+

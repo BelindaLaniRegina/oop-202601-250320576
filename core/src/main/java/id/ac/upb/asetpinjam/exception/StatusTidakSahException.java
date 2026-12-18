@@ -18,3 +18,5 @@ public class StatusTidakSahException extends AsetPinjamException {
         return status == null ? "(null)" : status.name();
     }
 }
+
+
