@@ -1,19 +1,19 @@
 # Catatan Minggu 9: Exception Handling
 
 ## Yang saya kerjakan
-Minggu ini saya mengerjakan tiga exception domain dan dua method baru. Konstruktor `PeminjamanBentrokException`, `KuotaHabisException`, dan `StatusTidakSahException` saya ubah supaya pesannya informatif: yang bentrok menyebut kode aset, yang kuotanya habis menyebut id peminjam dan angka kuota, dan yang statusnya tidak sah menyebut status asal serta tujuannya. Di `Peminjaman` saya isi `ubahStatus` yang hanya menerima perpindahan sesuai docs/aturan-bisnis.md, dan di `JadwalPeminjaman` saya isi `ajukan` yang memeriksa bentrok dulu, lalu kuota laptop, baru menambahkan pengajuan ke daftar. Saya juga menambah tes sendiri di `mahasiswa/KuotaDanStatusTest.java` dan mencatat keputusan ambigu di docs/asumsi.md A-07.
+Pada minggu ini saya ada mengerjakan beberapa hal yang berkaitan dengan Exception Handling. Di bagian exception saya memperbaiki konstruktor tiga kelas, yaitu PeminjamanBentrokException, KuotaHabisException, dan StatusTidakSahException supaya pesan error-nya lebih jelas. Terus di Peminjaman.java saya menambahkan method ubahStatus(), sedangkan di JadwalPeminjaman.java saya menambahkan method ajukan() untuk mengecek bentrok jadwal dan kuota laptop sebelum pengajuan ditambahkan. Saya juga membuat tes sendiri dan menambahkan asumsi A-07 di docs/asumsi.md.
 
 ## Keputusan desain
-DIAJUKAN tidak saya hitung dalam kuota laptop karena barangnya belum pasti dipegang peminjam, jadi tidak adil kalau slot kuota terkunci begitu saja. Kuota hanya menghitung laptop berstatus DISETUJUI atau DIPINJAM milik peminjam yang sama, sesuai aturan pasti di docs/aturan-bisnis.md. Untuk jadwal, peminjaman berstatus DITOLAK, DIBATALKAN, atau DIKEMBALIKAN saya anggap sudah tidak menempati slot asetnya, sehingga peminjam lain boleh mengajukan pada rentang waktu yang sama. `ajukan` sengaja saya susun urutannya cek bentrok dulu baru kuota, dan begitu ada yang gagal tidak ada satu baris pun ditambahkan ke daftar supaya keadaan objek tetap konsisten.
+Di minggu ini saya ada mengerjakan beberapa hal yang berkaitan dengan Exception Handling. Di bagian exception saya memperbaiki konstruktor tiga kelas, yaitu PeminjamanBentrokException, KuotaHabisException, dan StatusTidakSahException supaya pesan error-nya lebih jelas. Terus di Peminjaman.java saya menambahkan method ubahStatus(), sedangkan di JadwalPeminjaman.java saya menambahkan method ajukan() untuk mengecek bentrok jadwal dan kuota laptop sebelum pengajuan ditambahkan. Saya juga membuat tes sendiri dan menambahkan asumsi A-07 di docs/asumsi.md.
 
 ## Kendala
-Yang paling ribet adalah membuat pesan exception yang benar-benar memuat informasi yang diminta tes, misalnya angka kuota harus muncul sebagai teks di pesan KuotaHabisException. Selain itu saya sempat bingung status mana yang masih mengikat jadwal, karena kalau DIKEMBALIKAN tetap dihitung bentrok, aset yang sama tidak akan pernah bisa dipinjam lagi di rentang waktu lampau. Akhirnya saya pisahkan logika itu jadi method kecil `masihMenempatiJadwal` dan `laptopAktifMilik` supaya `ajukan` mudah dibaca.
+Nah, kendala yang saya alami minggu ini yaitu masih bingung menentukan status mana saja yang dianggap menempati jadwal dan mana yang tidak. Selain itu, saya juga sempat kesulitan membuat pesan exception yang harus memuat informasi tertentu, seperti kode aset dan angka kuota. Tapi setelah diperiksa dan diperbaiki, pengujian bisa berjalan sesuai ketentuan.
 
 ## Penggunaan AI
 - Alat yang dipakai: Kiro CLI (Claude)
-- Bagian yang dibantu AI: konstruktor tiga exception, Peminjaman.ubahStatus, JadwalPeminjaman.ajukan beserta helper masihMenempatiJadwal dan laptopAktifMilik, tes mahasiswa/KuotaDanStatusTest, entri A-07 di docs/asumsi.md, dan catatan ini.
-- Prompt utama: (1) "Kerjakan minggu-09 sesuaikan pengerjaan pada file docs/minggu-09.md untuk hasil pengerjaan pada file catatan/minggu-09.md" (2) saya minta AI memeriksa pesan exception terhadap aturan pasti minggu 9 dan menjalankan scripts/uji.ps1 sampai hijau.
-- Yang saya ubah atau tolak dari saran AI: saat pengeditan ada baris percobaan yang tidak perlu di ajukan (pemanggilan helper dummy `naru`), saya minta itu dibersihkan supaya kodenya bersih. Keputusan bahwa DIAJUKAN tidak masuk kuota dan status akhir tidak menempati jadwal tetap saya yang ambil, bukan AI, lalu saya turunkan ke kode dan tes.
-- Satu hal yang saya pahami lebih baik sekarang: exception domain yang dipakai sebagai kontrak, dipakai untuk menjaga objek tetap konsisten, karena validasi dilakukan sebelum keadaan diubah sehingga kegagalan tidak meninggalkan data setengah jadi.
+- Bagian yang dibantu AI: Jumjur hampir semuanya di bantu dalam pengerjaan ini
+- Prompt utama: Seperti biasa saya akan menyuruh ai menjelaskan apa saja yang diperlu di perhatikan dalam pengerjaan minggu 9 ini.
+- Yang saya ubah atau tolak dari saran AI: Pada minggu ini kebetulan tidak ada yang saya tolak maupun ubah saran yang ai beriikan untuk saya, karena menurut saya jawaban dia sangat membantu dan masih masuk akal.
+- Satu hal yang saya pahami lebih baik sekarang: Saya jadi lebih memahami penggunaan exception untuk menangani kesalahan sekaligus menjaga kondisi objek supaya tidak berubah ketika terjadi kegagalan.
 
 
