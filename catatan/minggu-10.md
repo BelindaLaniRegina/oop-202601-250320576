@@ -15,3 +15,4 @@ Yang paling melelahkan adalah memikirkan masukan jahat untuk tes, seperti kapasi
 - Prompt utama: (1) "Kerjakan minggu-10 sesuaikan pengerjaan pada file docs/minggu-10.md untuk hasil pengerjaan pada file catatan/minggu-10.md" (2) saya minta AI memastikan tes buatan sendiri benar minimal delapan dan mencakup keputusan asumsi.md, lalu menjalankan uji.ps1 sampai hijau.
 - Yang saya ubah atau tolak dari saran AI: saran awal daftar impornya kurang satu kelas sehingga tidak dikompilasi, saya perbaiki sendiri dan menjadikan itu pengingat untuk selalu kompilasi dulu. Keputusan menerima nama enum huruf kecil tetap saya yang ambil lalu dicatat di asumsi.md.
 - Satu hal yang saya pahami lebih baik sekarang: Strategy terasa nyata bukan saat interface-nya dibuat, tetapi saat satu tes membuktikan hasil berubah hanya karena objek strategi yang disuntikkan berbeda, tanpa satu baris pun di kelas layanannya berubah.
+

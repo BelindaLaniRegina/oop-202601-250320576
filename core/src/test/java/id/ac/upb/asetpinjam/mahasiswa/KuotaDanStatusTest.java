@@ -117,3 +117,4 @@ class KuotaDanStatusTest {
         assertThat(p.getStatus()).isEqualTo(StatusPeminjaman.DIKEMBALIKAN);
     }
 }
+

@@ -123,3 +123,4 @@ class PolaPabrikDendaTest {
                 .hasMessageContaining("R-1");
     }
 }
+
