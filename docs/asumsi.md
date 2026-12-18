@@ -54,6 +54,21 @@ Salin setiap pertanyaan ambigu (nomor 1 sampai 7) ke sini dan jawab. Contoh:
   mahasiswa/KuotaDanStatusTest.peminjamanSudahDikembalikanTidakMenempatiJadwal,
   mahasiswa/KuotaDanStatusTest.statusAkhirTidakBisaPindahLagiDanStatusTetap
 
+## A-08: cara factory membaca atribut aset
+- Pertanyaan: Bagaimana AsetFactory mengurai atribut teks menjadi angka dan enum?
+- Keputusan: Kapasitas ruang harus berupa bilangan bulat positif (parse gagal atau <= 0 ditolak);
+  tingkat risiko dibaca tanpa peduli besar kecil huruf lalu dipetakan ke enum TingkatRisiko;
+  jumlah atribut tambahan harus tepat sesuai jenisnya.
+- Alasan: Factory adalah satu-satunya pintu pembuatan aset dari masukan teks (form atau API), jadi
+  semua masukan mentah divalidasi di satu tempat sebelum mencapai konstruktor model. Menerima
+  "tinggi" maupun "TINGGI" membuat pemanggil tidak wajib hafal bentuk persis enum, sementara nama
+  yang benar-benar tidak dikenal tetap ditolak dengan pesan yang menyebut nilainya.
+- Dampak ke kode: AsetFactory.buat memakai helper butuhAtribut, angka, dan tingkatRisiko.
+- Tes yang membuktikan: mahasiswa/PolaPabrikDendaTest.factoryAlatLabMenerimaRisikoHurufKecil,
+  mahasiswa/PolaPabrikDendaTest.factoryMenolakKapasitasBukanAngkaAtauTidakPositif,
+  mahasiswa/PolaPabrikDendaTest.factoryMenolakJumlahAtributSalahUntukTiapJenis,
+  mahasiswa/PolaPabrikDendaTest.factoryMenolakJenisNullDanRisikoTidakDikenal
+
 ## Asumsi lain
 
 Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubahan skema database, format error API, dan seterusnya.
